@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Following the Electrons: ETC and Oxidative Phosphorylation | Part 2</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Crimson+Pro:ital,wght@0,400;0,600;1,400&display=swap');
+
+  :root {
+    --navy: #0f1f3d;
+    --navy-mid: #1a2f52;
+    --navy-light: #243a63;
+    --gold: #c9a84c;
+    --gold-light: #e2c47a;
+    --gold-pale: #f5e9c8;
+    --text: #1a1a2e;
+    --white: #ffffff;
+    --border: rgba(201,168,76,0.25);
+    /* ETC specific colors */
+    --electron: #00d4ff;
+    --electron-glow: rgba(0,212,255,0.3);
+    --proton: #ff6b35;
+    --proton-glow: rgba(255,107,53,0.3);
+    --atp: #27ae60;
+    --atp-glow: rgba(39,174,96,0.3);
+    --nadh: #3498db;
+    --fadh: #9b59b6;
+    --co2: #e67e22;
+    --water: #5dade2;
+    --oxygen: #e74c3c;
+    --complex1: #1a6b8a;
+    --complex2: #7d3c98;
+    --complex3: #1e8449;
+    --complex4: #922b21;
+    --atp-syn: #d4ac0d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-container { height: 3px; background: rgba(255,255,255,0.08); }
+  .progress-bar-fill { height: 100%; background: var(--electron); transition: width 0.5s ease; }
+
+  /* HEADER */
+  .lab-header {
+    background: linear-gradient(135deg, var(--navy) 0%, #0d1b36 100%);
+    border-bottom: 2px solid var(--gold);
+    padding: 28px 40px 20px;
+  }
+
+  .lab-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--electron);
+    border: 1px solid var(--electron);
+    padding: 3px 10px;
+    border-radius: 2px;
+    margin-bottom: 10px;
+  }
+
+  .lab-title {
+    font-family: 'Crimson Pro', serif;
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--white);
+    line-height: 1.2;
+  }
+
+  .lab-subtitle { font-size: 13px; color: var(--gold-light); margin-top: 4px; letter-spacing: 0.5px; }
+
+  .lab-meta { display: flex; gap: 24px; margin-top: 14px; flex-wrap: wrap; }
+  .lab-meta-item { font-size: 12px; color: rgba(255,255,255,0.6); display: flex; align-items: center; gap: 5px; }
+  .lab-meta-item span { color: var(--gold-light); }
+
+  /* ELECTRON TRACKER */
+  .tracker-bar {
+    background: #0a1628;
+    border-bottom: 1px solid rgba(0,212,255,0.2);
+    padding: 10px 40px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    overflow-x: auto;
+  }
+
+  .tracker-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.35);
+    margin-right: 6px;
+    white-space: nowrap;
+  }
+
+  .tracker-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 4px 11px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.4s ease;
+  }
+
+  .tracker-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .tracker-item.electron .tracker-dot { background: var(--electron); box-shadow: 0 0 6px var(--electron); }
+  .tracker-item.proton .tracker-dot { background: var(--proton); }
+  .tracker-item.atp-t .tracker-dot { background: var(--atp); }
+  .tracker-item.water-t .tracker-dot { background: var(--water); }
+  .tracker-item.gradient-t .tracker-dot { background: var(--proton); }
+
+  .tracker-item.updated {
+    background: rgba(0,212,255,0.12);
+    border-color: var(--electron);
+  }
+
+  .tracker-count { color: var(--electron); font-size: 13px; font-weight: 700; }
+  .tracker-item.proton .tracker-count { color: var(--proton); }
+  .tracker-item.atp-t .tracker-count { color: var(--atp); }
+  .tracker-item.water-t .tracker-count { color: var(--water); }
+
+  /* TABS */
+  .tab-nav {
+    background: var(--navy-mid);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    overflow-x: auto;
+    padding: 0 40px;
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,0.4);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    padding: 14px 20px 12px;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .tab-btn:hover { color: rgba(255,255,255,0.75); }
+  .tab-btn.active { color: var(--electron); border-bottom-color: var(--electron); }
+  .tab-btn.complete { color: rgba(255,255,255,0.5); }
+
+  .tab-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+    font-size: 10px;
+    transition: all 0.3s;
+  }
+
+  .tab-btn.active .tab-num { background: var(--electron); color: var(--navy); }
+  .tab-btn.complete .tab-num { background: var(--atp); color: white; }
+
+  /* CONTENT */
+  .tab-content { display: none; padding: 36px 40px; max-width: 980px; margin: 0 auto; }
+  .tab-content.active { display: block; }
+
+  .section-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--electron); margin-bottom: 8px; }
+  .section-title { font-family: 'Crimson Pro', serif; font-size: 26px; font-weight: 600; color: var(--white); margin-bottom: 6px; line-height: 1.3; }
+  .section-intro { font-size: 14px; color: rgba(255,255,255,0.7); line-height: 1.7; max-width: 720px; margin-bottom: 28px; }
+
+  .card { background: var(--navy-mid); border: 1px solid var(--border); border-radius: 8px; padding: 22px 24px; margin-bottom: 20px; }
+  .card-title { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+
+  .callout { background: rgba(201,168,76,0.08); border-left: 3px solid var(--gold); border-radius: 0 6px 6px 0; padding: 14px 18px; margin: 16px 0; font-size: 13px; color: rgba(255,255,255,0.85); line-height: 1.6; }
+  .callout strong { color: var(--gold-light); }
+
+  .notice { background: rgba(0,212,255,0.07); border-left: 3px solid var(--electron); border-radius: 0 6px 6px 0; padding: 14px 18px; margin: 16px 0; font-size: 13px; color: rgba(255,255,255,0.85); line-height: 1.6; }
+  .notice strong { color: var(--electron); }
+
+  .warning { background: rgba(231,76,60,0.08); border-left: 3px solid var(--oxygen); border-radius: 0 6px 6px 0; padding: 14px 18px; margin: 16px 0; font-size: 13px; color: rgba(255,255,255,0.85); line-height: 1.6; }
+  .warning strong { color: #e74c3c; }
+
+  /* RECAP GRID */
+  .recap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 16px 0; }
+
+  .recap-chip {
+    background: var(--navy-light);
+    border-radius: 8px;
+    padding: 16px 12px;
+    text-align: center;
+    border: 1px solid var(--border);
+    transition: all 0.25s;
+  }
+
+  .recap-chip:hover { border-color: var(--gold); }
+  .recap-chip .chip-num { font-size: 28px; font-weight: 700; }
+  .recap-chip .chip-label { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 4px; }
+  .recap-chip .chip-source { font-size: 10px; color: rgba(255,255,255,0.3); margin-top: 3px; font-style: italic; }
+  .recap-chip.nadh .chip-num { color: var(--nadh); }
+  .recap-chip.fadh .chip-num { color: var(--fadh); }
+  .recap-chip.atp .chip-num { color: var(--atp); }
+
+  /* ETC DIAGRAM */
+  .etc-diagram {
+    background: #080f1e;
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 10px;
+    padding: 24px;
+    margin: 16px 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .membrane-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    margin-bottom: 8px;
+  }
+
+  .membrane-space {
+    background: rgba(255,107,53,0.05);
+    border: 1px dashed rgba(255,107,53,0.2);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-bottom: 4px;
+    font-size: 11px;
+    color: rgba(255,107,53,0.7);
+    text-align: center;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    transition: all 0.5s;
+  }
+
+  .proton-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--proton);
+    color: white;
+    font-size: 10px;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.4s ease;
+  }
+
+  .proton-icon.visible { opacity: 1; transform: translateY(0); }
+
+  .membrane-line {
+    height: 12px;
+    background: linear-gradient(90deg, rgba(201,168,76,0.1), rgba(201,168,76,0.3), rgba(201,168,76,0.1));
+    border-top: 2px solid rgba(201,168,76,0.4);
+    border-bottom: 2px solid rgba(201,168,76,0.4);
+    margin: 4px 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: rgba(201,168,76,0.5);
+    letter-spacing: 1px;
+  }
+
+  .matrix-space {
+    background: rgba(0,212,255,0.03);
+    border: 1px dashed rgba(0,212,255,0.15);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-top: 4px;
+    font-size: 11px;
+    color: rgba(0,212,255,0.6);
+    text-align: center;
+    min-height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* COMPLEX CARDS */
+  .complexes-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .complex-card {
+    background: var(--navy-light);
+    border-radius: 8px;
+    padding: 16px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+  }
+
+  .complex-card:hover { transform: translateY(-2px); }
+  .complex-card.c1 { border-color: rgba(26,107,138,0.4); }
+  .complex-card.c2 { border-color: rgba(125,60,152,0.4); }
+  .complex-card.c3 { border-color: rgba(30,132,73,0.4); }
+  .complex-card.c4 { border-color: rgba(146,43,33,0.4); }
+  .complex-card.cas { border-color: rgba(212,172,13,0.4); }
+
+  .complex-card.c1:hover, .complex-card.c1.expanded { border-color: #1a6b8a; background: rgba(26,107,138,0.15); }
+  .complex-card.c2:hover, .complex-card.c2.expanded { border-color: #7d3c98; background: rgba(125,60,152,0.15); }
+  .complex-card.c3:hover, .complex-card.c3.expanded { border-color: #1e8449; background: rgba(30,132,73,0.15); }
+  .complex-card.c4:hover, .complex-card.c4.expanded { border-color: #922b21; background: rgba(146,43,33,0.15); }
+  .complex-card.cas:hover, .complex-card.cas.expanded { border-color: #d4ac0d; background: rgba(212,172,13,0.1); }
+
+  .complex-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+
+  .complex-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .c1 .complex-icon { background: rgba(26,107,138,0.3); }
+  .c2 .complex-icon { background: rgba(125,60,152,0.3); }
+  .c3 .complex-icon { background: rgba(30,132,73,0.3); }
+  .c4 .complex-icon { background: rgba(146,43,33,0.3); }
+  .cas .complex-icon { background: rgba(212,172,13,0.2); }
+
+  .complex-name { font-size: 13px; font-weight: 700; color: var(--white); }
+  .complex-role { font-size: 11px; color: rgba(255,255,255,0.45); margin-top: 1px; }
+
+  .complex-tags { display: flex; gap: 5px; flex-wrap: wrap; margin: 8px 0; }
+
+  .ctag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .ctag.electron { background: rgba(0,212,255,0.15); color: var(--electron); border: 1px solid rgba(0,212,255,0.3); }
+  .ctag.proton { background: rgba(255,107,53,0.15); color: var(--proton); border: 1px solid rgba(255,107,53,0.3); }
+  .ctag.atp { background: rgba(39,174,96,0.15); color: var(--atp); border: 1px solid rgba(39,174,96,0.3); }
+  .ctag.oxygen { background: rgba(231,76,60,0.15); color: var(--oxygen); border: 1px solid rgba(231,76,60,0.3); }
+  .ctag.water { background: rgba(93,173,226,0.15); color: var(--water); border: 1px solid rgba(93,173,226,0.3); }
+  .ctag.ubiq { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.15); }
+
+  .complex-expand {
+    display: none;
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.7;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  .complex-card.expanded .complex-expand { display: block; }
+
+  .expand-hint { font-size: 10px; color: rgba(255,255,255,0.25); text-align: right; margin-top: 4px; }
+
+  /* ELECTRON PATH */
+  .electron-path {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    flex-wrap: wrap;
+    margin: 20px 0;
+    justify-content: center;
+  }
+
+  .path-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .path-box {
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+    min-width: 80px;
+    transition: all 0.3s;
+  }
+
+  .path-box.nadh-src { background: rgba(52,152,219,0.2); border: 2px solid var(--nadh); color: var(--nadh); }
+  .path-box.fadh-src { background: rgba(155,89,182,0.2); border: 2px solid var(--fadh); color: var(--fadh); }
+  .path-box.ci { background: rgba(26,107,138,0.3); border: 2px solid #1a6b8a; color: #5dade2; }
+  .path-box.ubq { background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); font-size: 10px; }
+  .path-box.cii { background: rgba(125,60,152,0.3); border: 2px solid #7d3c98; color: #bb8fce; }
+  .path-box.ciii { background: rgba(30,132,73,0.3); border: 2px solid #1e8449; color: #58d68d; }
+  .path-box.cytc { background: rgba(255,255,255,0.06); border: 2px solid rgba(255,255,255,0.2); color: rgba(255,255,255,0.7); font-size: 10px; }
+  .path-box.civ { background: rgba(146,43,33,0.3); border: 2px solid #922b21; color: #ec7063; }
+  .path-box.o2 { background: rgba(231,76,60,0.15); border: 2px solid var(--oxygen); color: var(--oxygen); }
+
+  .path-label { font-size: 9px; color: rgba(255,255,255,0.35); text-align: center; max-width: 70px; }
+
+  .path-arrow {
+    font-size: 14px;
+    color: var(--electron);
+    padding: 0 6px;
+    opacity: 0.7;
+  }
+
+  .path-split {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* PROTON GRADIENT VISUAL */
+  .gradient-visual {
+    background: #080f1e;
+    border: 1px solid rgba(255,107,53,0.2);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+
+  .gradient-spaces {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .g-space {
+    padding: 14px 16px;
+    border-radius: 6px;
+    font-size: 12px;
+    text-align: center;
+    transition: all 0.5s;
+  }
+
+  .g-ims {
+    background: rgba(255,107,53,0.1);
+    border: 1px solid rgba(255,107,53,0.3);
+    color: var(--proton);
+    margin-bottom: 2px;
+  }
+
+  .g-membrane {
+    background: linear-gradient(90deg, rgba(201,168,76,0.1), rgba(212,172,13,0.25), rgba(201,168,76,0.1));
+    border-top: 2px solid rgba(201,168,76,0.5);
+    border-bottom: 2px solid rgba(201,168,76,0.5);
+    color: rgba(201,168,76,0.8);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .g-matrix {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.2);
+    color: var(--electron);
+    margin-top: 2px;
+  }
+
+  .atp-synthase-visual {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+    font-size: 22px;
+  }
+
+  /* PROTON PUMP ANIMATION */
+  @keyframes floatUp {
+    0% { transform: translateY(20px); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateY(-20px); opacity: 0; }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+
+  @keyframes electronFlow {
+    0% { transform: translateX(-8px); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translateX(8px); opacity: 0; }
+  }
+
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  .pop { animation: popIn 0.4s ease; }
+
+  /* CHEMIOSMOSIS VISUAL */
+  .chemi-visual {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 0;
+    align-items: center;
+    margin: 20px 0;
+    background: #080f1e;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .chemi-side {
+    padding: 20px 16px;
+    text-align: center;
+  }
+
+  .chemi-ims { background: rgba(255,107,53,0.06); }
+  .chemi-matrix { background: rgba(0,212,255,0.04); }
+
+  .chemi-membrane {
+    background: linear-gradient(180deg, rgba(201,168,76,0.2), rgba(201,168,76,0.1));
+    border-left: 2px solid rgba(201,168,76,0.4);
+    border-right: 2px solid rgba(201,168,76,0.4);
+    width: 60px;
+    padding: 10px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-height: 160px;
+    justify-content: center;
+  }
+
+  .synthase-channel {
+    width: 36px;
+    height: 80px;
+    background: rgba(212,172,13,0.15);
+    border: 2px solid rgba(212,172,13,0.5);
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .synthase-channel:hover {
+    background: rgba(212,172,13,0.25);
+    border-color: var(--atp-syn);
+  }
+
+  .synthase-label { font-size: 8px; color: rgba(212,172,13,0.8); font-weight: 700; letter-spacing: 0.5px; text-align: center; line-height: 1.3; }
+
+  .rotor {
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(212,172,13,0.7);
+    border-radius: 50%;
+    border-top-color: var(--atp-syn);
+    margin: 4px auto;
+  }
+
+  .rotor.spinning { animation: rotate 1.5s linear infinite; }
+
+  .chemi-big-num { font-size: 32px; font-weight: 700; line-height: 1; }
+  .chemi-label { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; }
+  .chemi-sub { font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 8px; line-height: 1.5; }
+
+  /* ATP YIELD TABLE */
+  .yield-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    margin: 16px 0;
+  }
+
+  .yield-table th {
+    background: var(--navy-light);
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .yield-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    color: rgba(255,255,255,0.8);
+    vertical-align: middle;
+  }
+
+  .yield-table tr:last-child td { border-bottom: none; font-weight: 700; color: var(--white); background: rgba(201,168,76,0.06); }
+  .yield-table td:first-child { font-weight: 500; color: var(--white); }
+
+  /* STEPS */
+  .step-list { display: flex; flex-direction: column; gap: 10px; margin: 16px 0; }
+
+  .step-item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    background: var(--navy-light);
+    border-radius: 8px;
+    padding: 14px 18px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+
+  .step-item:hover { border-color: rgba(0,212,255,0.4); }
+  .step-item.revealed { border-color: var(--electron); background: rgba(0,212,255,0.05); }
+
+  .step-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(0,212,255,0.2);
+    border: 2px solid var(--electron);
+    color: var(--electron);
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .step-body { flex: 1; }
+  .step-title { font-size: 13px; font-weight: 600; color: var(--white); margin-bottom: 3px; }
+  .step-detail { font-size: 12px; color: rgba(255,255,255,0.7); display: none; margin-top: 8px; line-height: 1.6; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .step-item.revealed .step-detail { display: block; }
+
+  /* OXYGEN SECTION */
+  .oxygen-scenario {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 16px 0;
+  }
+
+  .scenario-card {
+    border-radius: 8px;
+    padding: 18px;
+    border: 1px solid;
+  }
+
+  .scenario-card.with-o2 { background: rgba(39,174,96,0.08); border-color: rgba(39,174,96,0.3); }
+  .scenario-card.without-o2 { background: rgba(231,76,60,0.08); border-color: rgba(231,76,60,0.3); }
+
+  .scenario-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+  .scenario-card.with-o2 .scenario-title { color: var(--atp); }
+  .scenario-card.without-o2 .scenario-title { color: var(--oxygen); }
+
+  .scenario-text { font-size: 12px; color: rgba(255,255,255,0.7); line-height: 1.6; }
+
+  /* INVESTIGATION */
+  .inv-section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--electron);
+    border-bottom: 1px solid rgba(0,212,255,0.2);
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+    margin-top: 28px;
+  }
+
+  .question-block { margin-bottom: 20px; }
+
+  .question-text {
+    font-size: 14px;
+    color: var(--white);
+    line-height: 1.6;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  .question-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--electron);
+    color: var(--navy);
+    font-size: 11px;
+    font-weight: 700;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  .answer-area {
+    width: 100%;
+    background: var(--navy-light);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    color: var(--white);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.6;
+    resize: vertical;
+    min-height: 80px;
+    transition: border-color 0.2s;
+  }
+
+  .answer-area:focus { outline: none; border-color: var(--electron); }
+  .answer-area::placeholder { color: rgba(255,255,255,0.2); }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+
+  .btn-primary { background: var(--electron); color: var(--navy); }
+  .btn-primary:hover { background: #33dcff; }
+  .btn-secondary { background: transparent; color: var(--electron); border: 1px solid var(--electron); }
+  .btn-secondary:hover { background: rgba(0,212,255,0.1); }
+  .btn-nav { background: var(--navy-light); color: var(--white); border: 1px solid var(--border); }
+  .btn-nav:hover { border-color: var(--electron); color: var(--electron); }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* EXPORT */
+  .export-box { background: var(--navy-light); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin-top: 24px; }
+  .export-title { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  .export-area { width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 4px; padding: 12px; color: rgba(255,255,255,0.7); font-family: 'Inter', sans-serif; font-size: 12px; line-height: 1.6; min-height: 120px; resize: none; margin-bottom: 10px; }
+  .export-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* PART LINK */
+  .part-link {
+    background: rgba(201,168,76,0.08);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .part-link-icon { font-size: 24px; }
+  .part-link strong { color: var(--gold-light); }
+
+  @media (max-width: 600px) {
+    .lab-header, .tracker-bar, .tab-content { padding-left: 20px; padding-right: 20px; }
+    .tab-nav { padding: 0 20px; }
+    .lab-title { font-size: 22px; }
+    .complexes-row { grid-template-columns: 1fr; }
+    .oxygen-scenario { grid-template-columns: 1fr; }
+    .chemi-visual { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PROGRESS -->
+<div class="progress-bar-container">
+  <div class="progress-bar-fill" id="progressBar" style="width:16%"></div>
+</div>
+
+<!-- HEADER -->
+<div class="lab-header">
+  <div class="lab-badge">Virtual Lab &bull; Part 2 of 2</div>
+  <div class="lab-title">Following the Electrons: The Electron Transport Chain and Oxidative Phosphorylation</div>
+  <div class="lab-subtitle">Tracing energy from electron carriers to ATP</div>
+  <div class="lab-meta">
+    <div class="lab-meta-item">&#128337; <span>Estimated time: 45&ndash;60 min</span></div>
+    <div class="lab-meta-item">&#128196; <span>Submit responses in Canvas when complete</span></div>
+  </div>
+</div>
+
+<!-- ELECTRON TRACKER -->
+<div class="tracker-bar">
+  <div class="tracker-label">Electron Tracker</div>
+  <div class="tracker-item electron">
+    <div class="tracker-dot"></div>
+    NADH to ETC: <span class="tracker-count" id="t-nadh">0</span>/10
+  </div>
+  <div class="tracker-item electron" style="border-color:rgba(155,89,182,0.3)">
+    <div class="tracker-dot" style="background:var(--fadh)"></div>
+    FADH<sub>2</sub> to ETC: <span class="tracker-count" id="t-fadh" style="color:var(--fadh)">0</span>/2
+  </div>
+  <div class="tracker-item gradient-t">
+    <div class="tracker-dot" style="background:var(--proton)"></div>
+    Proton gradient: <span class="tracker-count" id="t-gradient" style="color:var(--proton)">--</span>
+  </div>
+  <div class="tracker-item atp-t">
+    <div class="tracker-dot"></div>
+    Total ATP per glucose: <span class="tracker-count" id="t-atp">0</span>
+  </div>
+  <div class="tracker-item water-t">
+    <div class="tracker-dot"></div>
+    H<sub>2</sub>O at Complex IV: <span class="tracker-count" id="t-water">0</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="showTab(1)" id="tab-btn-1"><span class="tab-num" id="tab-num-1">1</span> Previously On...</button>
+  <button class="tab-btn" onclick="showTab(2)" id="tab-btn-2"><span class="tab-num" id="tab-num-2">2</span> Into the Chain</button>
+  <button class="tab-btn" onclick="showTab(3)" id="tab-btn-3"><span class="tab-num" id="tab-num-3">3</span> The Proton Gradient</button>
+  <button class="tab-btn" onclick="showTab(4)" id="tab-btn-4"><span class="tab-num" id="tab-num-4">4</span> ATP Synthase</button>
+  <button class="tab-btn" onclick="showTab(5)" id="tab-btn-5"><span class="tab-num" id="tab-num-5">5</span> Oxygen and Water</button>
+  <button class="tab-btn" onclick="showTab(6)" id="tab-btn-6"><span class="tab-num" id="tab-num-6">6</span> Investigation</button>
+</div>
+
+<!-- ==================== TAB 1: PREVIOUSLY ON ==================== -->
+<div class="tab-content active" id="tab-1">
+  <div class="section-eyebrow">Tab 1 &bull; Recap</div>
+  <div class="section-title">Previously On: Fueling the Cell</div>
+  <div class="section-intro">
+    Last week you traced glucose through glycolysis, the bridge reaction, and two full turns of the citric acid cycle. Here is what you produced. This week, we spend it.
+  </div>
+
+  <div class="part-link">
+    <div class="part-link-icon">&#9881;</div>
+    <div><strong>Part 1 recap:</strong> Glucose entered, carbons left as CO<sub>2</sub>, and electron carriers were loaded with high-energy electrons. All 6 carbons are gone. What remains are the carriers -- and they are headed here.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">What You Brought From Part 1 (per glucose)</div>
+    <div class="recap-grid">
+      <div class="recap-chip nadh">
+        <div class="chip-num">10</div>
+        <div class="chip-label">NADH</div>
+        <div class="chip-source">2 glycolysis + 2 bridge + 6 CAC</div>
+      </div>
+      <div class="recap-chip fadh">
+        <div class="chip-num">2</div>
+        <div class="chip-label">FADH<sub>2</sub></div>
+        <div class="chip-source">2 from CAC</div>
+      </div>
+      <div class="recap-chip atp">
+        <div class="chip-num">4</div>
+        <div class="chip-label">ATP (so far)</div>
+        <div class="chip-source">2 glycolysis + 2 CAC</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>The big picture:</strong> Those 4 ATP represent only about 10% of what a cell can extract from one glucose molecule. The other 90% comes from the electron transport chain -- powered by the electrons stored in NADH and FADH<sub>2</sub>. That is what this lab is about.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">What NADH and FADH<sub>2</sub> Actually Are</div>
+    <p style="font-size:13px;color:rgba(255,255,255,0.75);line-height:1.7;margin-bottom:12px;">
+      NADH and FADH<sub>2</sub> are not ATP -- they are electron carriers. Think of them as charged batteries. Each one holds a pair of high-energy electrons picked up during the oxidation reactions of glycolysis, the bridge reaction, and the citric acid cycle. Those electrons are about to be used to do work.
+    </p>
+    <div class="notice">
+      <strong>Key concept:</strong> The energy released as electrons move through the ETC is used to pump protons across the inner mitochondrial membrane. That proton gradient then drives ATP synthesis. The electrons themselves end up on oxygen, forming water. This entire process is called oxidative phosphorylation.
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <div></div>
+    <button class="btn btn-primary" onclick="nextTab(1)">Enter the Chain &#8594;</button>
+  </div>
+</div>
+
+<!-- ==================== TAB 2: INTO THE CHAIN ==================== -->
+<div class="tab-content" id="tab-2">
+  <div class="section-eyebrow">Tab 2 &bull; Electron Flow</div>
+  <div class="section-title">Into the Chain: How Electrons Travel</div>
+  <div class="section-intro">
+    The electron transport chain is a series of protein complexes embedded in the inner mitochondrial membrane. Electrons enter from NADH and FADH<sub>2</sub> and are passed down the chain, releasing energy at each step. Click each complex to learn its role.
+  </div>
+
+  <div class="card">
+    <div class="card-title">Electron Flow: The Full Path</div>
+    <div class="electron-path">
+      <div class="path-split" style="gap:8px">
+        <div class="path-node">
+          <div class="path-box nadh-src">NADH &times;10</div>
+          <div class="path-label">enters at Complex I (mitochondrial NADH directly; cytosolic NADH via shuttle systems)</div>
+        </div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.3);padding:2px 0">or</div>
+        <div class="path-node">
+          <div class="path-box fadh-src">FADH<sub>2</sub> &times;2</div>
+          <div class="path-label">enters at Complex II</div>
+        </div>
+      </div>
+      <div class="path-arrow">&#8594;</div>
+      <div class="path-node">
+        <div class="path-box ubq">Q<br>(Ubiquinone)</div>
+        <div class="path-label">mobile carrier</div>
+      </div>
+      <div class="path-arrow">&#8594;</div>
+      <div class="path-node">
+        <div class="path-box ciii">Complex III</div>
+        <div class="path-label">pumps protons</div>
+      </div>
+      <div class="path-arrow">&#8594;</div>
+      <div class="path-node">
+        <div class="path-box cytc">Cyt c</div>
+        <div class="path-label">mobile carrier</div>
+      </div>
+      <div class="path-arrow">&#8594;</div>
+      <div class="path-node">
+        <div class="path-box civ">Complex IV</div>
+        <div class="path-label">pumps protons</div>
+      </div>
+      <div class="path-arrow">&#8594;</div>
+      <div class="path-node">
+        <div class="path-box o2">O<sub>2</sub></div>
+        <div class="path-label">final acceptor</div>
+      </div>
+    </div>
+
+    <div class="notice">
+      <strong>Why does electron flow matter?</strong> Each transfer of electrons to a lower-energy carrier releases energy. That energy is captured by the protein complexes to pump protons -- it is not released as heat (mostly). The chain is essentially a controlled, stepwise release of the energy stored in NADH and FADH<sub>2</sub>.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">The Complexes -- Click to Explore</div>
+    <div class="complexes-row">
+
+      <div class="complex-card c1" onclick="toggleComplex(this)">
+        <div class="complex-header">
+          <div class="complex-icon">I</div>
+          <div>
+            <div class="complex-name">Complex I</div>
+            <div class="complex-role">NADH Dehydrogenase</div>
+          </div>
+        </div>
+        <div class="complex-tags">
+          <span class="ctag electron">Accepts NADH</span>
+          <span class="ctag proton">Pumps 4 H<sup>+</sup></span>
+          <span class="ctag ubiq">&#8594; Ubiquinone</span>
+        </div>
+        <div class="complex-expand">
+          NADH donates its two electrons to Complex I, which oxidizes NADH back to NAD<sup>+</sup> (regenerating it for reuse). The energy released pumps 4 protons from the matrix into the intermembrane space per NADH. Electrons then pass to ubiquinone (Q), a small mobile carrier that ferries them to Complex III. Complex II feeds electrons into Q from FADH<sub>2</sub> but does not pump protons -- this is why FADH<sub>2</sub> yields less ATP than NADH.
+        </div>
+        <div class="expand-hint">Click to expand</div>
+      </div>
+
+      <div class="complex-card c2" onclick="toggleComplex(this)">
+        <div class="complex-header">
+          <div class="complex-icon">II</div>
+          <div>
+            <div class="complex-name">Complex II</div>
+            <div class="complex-role">Succinate Dehydrogenase</div>
+          </div>
+        </div>
+        <div class="complex-tags">
+          <span class="ctag electron">Accepts FADH<sub>2</sub></span>
+          <span class="ctag ubiq">&#8594; Ubiquinone</span>
+        </div>
+        <div class="complex-expand">
+          Complex II accepts electrons from FADH<sub>2</sub> and passes them to ubiquinone -- but unlike Complexes I, III, and IV, it does <em>not</em> pump protons. This is a critical difference: because FADH<sub>2</sub> enters the chain here (bypassing Complex I), it contributes fewer protons to the gradient and ultimately produces less ATP per molecule than NADH. This is why NADH yields approximately 2.5 ATP and FADH<sub>2</sub> yields approximately 1.5 ATP.
+        </div>
+        <div class="expand-hint">Click to expand</div>
+      </div>
+
+      <div class="complex-card c3" onclick="toggleComplex(this)">
+        <div class="complex-header">
+          <div class="complex-icon">III</div>
+          <div>
+            <div class="complex-name">Complex III</div>
+            <div class="complex-role">Cytochrome bc1</div>
+          </div>
+        </div>
+        <div class="complex-tags">
+          <span class="ctag electron">Accepts Q</span>
+          <span class="ctag proton">Pumps 4 H<sup>+</sup></span>
+          <span class="ctag ubiq">&#8594; Cytochrome c</span>
+        </div>
+        <div class="complex-expand">
+          Electrons arrive from ubiquinone and pass through Complex III, which pumps 4 protons per electron pair into the intermembrane space. Electrons exit via cytochrome c, another small mobile carrier protein. Complex III is also the site of action of several toxins and drugs -- including antimycin A, which blocks electron transfer here and shuts down the entire chain.
+        </div>
+        <div class="expand-hint">Click to expand</div>
+      </div>
+
+      <div class="complex-card c4" onclick="toggleComplex(this)">
+        <div class="complex-header">
+          <div class="complex-icon">IV</div>
+          <div>
+            <div class="complex-name">Complex IV</div>
+            <div class="complex-role">Cytochrome c Oxidase</div>
+          </div>
+        </div>
+        <div class="complex-tags">
+          <span class="ctag electron">Accepts Cyt c</span>
+          <span class="ctag proton">Pumps 2 H<sup>+</sup></span>
+          <span class="ctag oxygen">Reduces O<sub>2</sub></span>
+          <span class="ctag water">Forms H<sub>2</sub>O</span>
+        </div>
+        <div class="complex-expand">
+          Complex IV is the final stop for electrons in the chain. It accepts electrons from cytochrome c and transfers them to molecular oxygen (O<sub>2</sub>), the final electron acceptor. Each O<sub>2</sub> accepts 4 electrons and combines with 4 protons to form 2 water molecules. Complex IV also pumps 2 protons per electron pair into the intermembrane space. Cyanide and carbon monoxide are both lethal because they block Complex IV.
+        </div>
+        <div class="expand-hint">Click to expand</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Why Electrons Flow Downhill</div>
+    <p style="font-size:13px;color:rgba(255,255,255,0.75);line-height:1.7;">
+      Electrons move through the chain because each successive carrier has a higher affinity for electrons (higher reduction potential). NADH holds electrons at high potential energy -- like a ball at the top of a hill. Each complex is a step down, and the energy released at each step is used to pump protons. By the time electrons reach oxygen, they are at their lowest energy state. Oxygen serves as the terminal electron acceptor because transferring electrons to oxygen is highly energetically favorable -- it completes the downhill journey and allows the maximum amount of energy to be extracted from each electron pair.
+    </p>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-nav" onclick="prevTab(2)">&#8592; Back</button>
+    <button class="btn btn-primary" onclick="nextTab(2)">The Proton Gradient &#8594;</button>
+  </div>
+</div>
+
+<!-- ==================== TAB 3: PROTON GRADIENT ==================== -->
+<div class="tab-content" id="tab-3">
+  <div class="section-eyebrow">Tab 3 &bull; The Gradient</div>
+  <div class="section-title">Building the Proton Gradient</div>
+  <div class="section-intro">
+    As electrons move through Complexes I, III, and IV, the energy released is used to pump protons (H<sup>+</sup>) from the mitochondrial matrix into the intermembrane space. This creates an electrochemical gradient -- a stored form of potential energy that will power ATP synthesis.
+  </div>
+
+  <div class="card">
+    <div class="card-title">Step by Step: Watch the Gradient Build</div>
+    <p style="font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:14px;">Click each step to reveal what happens.</p>
+
+    <div class="step-list">
+      <div class="step-item" onclick="toggleStep(this); buildGradient(1)">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Electrons enter at Complex I from NADH</div>
+          <div class="step-detail">Each NADH delivers 2 electrons to Complex I. The energy released pumps 4 H<sup>+</sup> from the matrix into the intermembrane space. With 10 NADH per glucose, this step alone moves 40 protons. The matrix loses protons; the intermembrane space gains them.</div>
+        </div>
+      </div>
+      <div class="step-item" onclick="toggleStep(this); buildGradient(2)">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Electrons pass through Complex III</div>
+          <div class="step-detail">After arriving via ubiquinone, electrons move through Complex III, pumping another 4 H<sup>+</sup> per electron pair into the intermembrane space. Both the NADH-derived and FADH<sub>2</sub>-derived electrons pass through here.</div>
+        </div>
+      </div>
+      <div class="step-item" onclick="toggleStep(this); buildGradient(3)">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Electrons arrive at Complex IV</div>
+          <div class="step-detail">Complex IV pumps 2 more H<sup>+</sup> per electron pair. The electrons are then transferred to oxygen, completing their journey. Each pair of electrons from NADH supports the movement of approximately 10 protons across the inner mitochondrial membrane. Electrons entering through FADH<sub>2</sub> bypass Complex I and therefore support less proton pumping.</div>
+        </div>
+      </div>
+      <div class="step-item" onclick="toggleStep(this); buildGradient(4)">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">The gradient is now established</div>
+          <div class="step-detail">The intermembrane space is now concentrated with H<sup>+</sup> ions -- it has both a higher proton concentration (chemical gradient) and a more positive electrical charge (electrical gradient) compared to the matrix. Together, these make up the proton motive force (PMF). The inner mitochondrial membrane is impermeable to protons except through ATP synthase channels -- so this gradient is stable and ready to be used.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">The Gradient Visualized</div>
+    <div class="gradient-visual">
+      <div class="gradient-spaces">
+        <div class="membrane-label">Intermembrane Space (IMS)</div>
+        <div class="g-space g-ims" id="ims-space">
+          <span id="ims-text">Protons accumulate here as electrons move through the chain...</span>
+          <span id="proton-display"></span>
+        </div>
+        <div class="g-membrane">
+          <span>INNER MITOCHONDRIAL MEMBRANE</span>
+          <span style="font-size:10px;opacity:0.6">(impermeable to H<sup>+</sup>)</span>
+        </div>
+        <div class="g-space g-matrix">
+          <span id="matrix-text">Matrix: relatively low H<sup>+</sup> concentration, negative charge</span>
+        </div>
+        <div class="membrane-label" style="margin-top:8px">Mitochondrial Matrix</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>Think of it like a dam:</strong> The protons pumped into the intermembrane space are like water building up behind a dam. They want to flow back into the matrix -- but the only way through is ATP synthase. The pressure of that gradient is what drives ATP production. The steeper the gradient, the more forcefully protons flow, and the more ATP is made.
+    </div>
+  </div>
+
+  <div class="notice">
+    <strong>Two components of the proton motive force:</strong> The gradient has a chemical component (pH difference -- the IMS is more acidic) and an electrical component (charge difference -- the IMS is more positive). Both contribute to the driving force that pushes protons through ATP synthase.
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-nav" onclick="prevTab(3)">&#8592; Back</button>
+    <button class="btn btn-primary" onclick="nextTab(3)">ATP Synthase &#8594;</button>
+  </div>
+</div>
+
+<!-- ==================== TAB 4: ATP SYNTHASE ==================== -->
+<div class="tab-content" id="tab-4">
+  <div class="section-eyebrow">Tab 4 &bull; ATP Synthesis</div>
+  <div class="section-title">ATP Synthase: Turning Flow Into Fuel</div>
+  <div class="section-intro">
+    ATP synthase is the molecular machine that converts the energy of the proton gradient into ATP. Protons flow down their gradient through ATP synthase, and that flow physically rotates a rotor inside the enzyme -- driving the synthesis of ATP from ADP and inorganic phosphate.
+  </div>
+
+  <div class="card">
+    <div class="card-title">How ATP Synthase Works</div>
+    <div class="chemi-visual">
+      <div class="chemi-side chemi-ims">
+        <div class="chemi-big-num" style="color:var(--proton)" id="ims-count">High</div>
+        <div class="chemi-label">H<sup>+</sup> in IMS</div>
+        <div class="chemi-sub">High concentration<br>positive charge<br>protons want to move</div>
+      </div>
+      <div class="chemi-membrane">
+        <div style="font-size:9px;color:rgba(201,168,76,0.5);letter-spacing:1px;writing-mode:vertical-rl;transform:rotate(180deg)">MEMBRANE</div>
+        <div class="synthase-channel" onclick="spinSynthase()" title="Click to spin!">
+          <div class="synthase-label">ATP<br>Synthase</div>
+          <div class="rotor" id="rotor"></div>
+          <div class="synthase-label" style="font-size:7px;opacity:0.6">click</div>
+        </div>
+        <div style="font-size:9px;color:rgba(201,168,76,0.5);letter-spacing:1px;writing-mode:vertical-rl">MEMBRANE</div>
+      </div>
+      <div class="chemi-side chemi-matrix">
+        <div class="chemi-big-num" style="color:var(--atp)" id="atp-synth-count">Low</div>
+        <div class="chemi-label">H<sup>+</sup> in Matrix</div>
+        <div class="chemi-sub">Low concentration<br>negative charge<br>ADP + P<sub>i</sub> &#8594; ATP</div>
+      </div>
+    </div>
+    <p style="font-size:11px;color:rgba(255,255,255,0.35);text-align:center;margin-top:6px;">Click the ATP synthase channel to spin the rotor</p>
+
+    <div class="callout" style="margin-top:16px;">
+      <strong>Chemiosmosis:</strong> The process of using a proton gradient across a membrane to drive ATP synthesis is called chemiosmosis. Peter Mitchell proposed this mechanism in 1961 -- it was so counterintuitive (energy stored in a gradient, not a chemical bond) that it took years to be accepted. He received the Nobel Prize in 1978.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">From Carriers to ATP: The Numbers</div>
+    <table class="yield-table">
+      <thead>
+        <tr>
+          <th>Source</th>
+          <th>Quantity (per glucose)</th>
+          <th>ATP yield each</th>
+          <th>ATP subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>NADH (via ETC)</td>
+          <td style="color:var(--nadh)">10</td>
+          <td>~2.5</td>
+          <td style="color:var(--atp)">~25</td>
+        </tr>
+        <tr>
+          <td>FADH<sub>2</sub> (via ETC)</td>
+          <td style="color:var(--fadh)">2</td>
+          <td>~1.5</td>
+          <td style="color:var(--atp)">~3</td>
+        </tr>
+        <tr>
+          <td>Substrate-level (glycolysis + CAC)</td>
+          <td>--</td>
+          <td>--</td>
+          <td style="color:var(--atp)">4</td>
+        </tr>
+        <tr>
+          <td>Total per glucose</td>
+          <td></td>
+          <td></td>
+          <td style="color:var(--gold);font-size:16px;">~30&ndash;32</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="notice">
+      <strong>Why "approximately"?</strong> The ATP yield is not a fixed integer. It depends on the efficiency of the proton gradient, the ATP/ADP ratio in the cell, and the energy cost of transporting molecules across the mitochondrial membrane. Modern estimates are approximately 2.5 ATP per NADH and 1.5 per FADH<sub>2</sub>, giving a total closer to 30&ndash;32 per glucose rather than the older textbook value of 36&ndash;38.
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-nav" onclick="prevTab(4)">&#8592; Back</button>
+    <button class="btn btn-primary" onclick="nextTab(4)">Oxygen and Water &#8594;</button>
+  </div>
+</div>
+
+<!-- ==================== TAB 5: OXYGEN AND WATER ==================== -->
+<div class="tab-content" id="tab-5">
+  <div class="section-eyebrow">Tab 5 &bull; The Final Step</div>
+  <div class="section-title">Oxygen: The Final Electron Acceptor</div>
+  <div class="section-intro">
+    Every electron that enters the transport chain must go somewhere at the end. That somewhere is oxygen. Without oxygen to accept the electrons at Complex IV, the entire chain would back up and stop. This is why aerobic respiration requires oxygen -- and why its absence is immediately devastating to cells.
+  </div>
+
+  <div class="card">
+    <div class="card-title">What Happens at Complex IV</div>
+    <div class="step-list">
+      <div class="step-item" onclick="toggleStep(this)">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Electrons arrive from cytochrome c</div>
+          <div class="step-detail">Cytochrome c delivers electrons one at a time to Complex IV. Four electrons must accumulate before oxygen can be reduced -- Complex IV holds them until the full set is ready. Per glucose, approximately 24 electrons total travel through the ETC (2 per NADH or FADH<sub>2</sub> molecule).</div>
+        </div>
+      </div>
+      <div class="step-item" onclick="toggleStep(this)">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Oxygen is reduced to water</div>
+          <div class="step-detail">Four electrons combine with one molecule of O<sub>2</sub> and four protons (H<sup>+</sup> from the matrix) to form 2 molecules of water: O<sub>2</sub> + 4e<sup>-</sup> + 4H<sup>+</sup> &#8594; 2H<sub>2</sub>O. Per glucose, 6 oxygen molecules are consumed and 12 water molecules are formed directly at Complex IV. (The familiar overall equation shows a net of 6 water molecules because water is also consumed at other steps in glucose oxidation.) This is where the oxygen you breathe actually gets used -- not earlier in the pathway.</div>
+        </div>
+      </div>
+      <div class="step-item" onclick="toggleStep(this)">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">The chain remains open</div>
+          <div class="step-detail">By accepting electrons, oxygen keeps the chain flowing. NAD<sup>+</sup> and FAD are regenerated at their respective entry points, ready to pick up more electrons from the citric acid cycle. Without this "drain" at the end, electrons would pile up, all carriers would become fully reduced, and the entire chain -- and the citric acid cycle with it -- would halt.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">With Oxygen vs. Without Oxygen</div>
+    <div class="oxygen-scenario">
+      <div class="scenario-card with-o2">
+        <div class="scenario-title">Aerobic Conditions (O<sub>2</sub> present)</div>
+        <div class="scenario-text">
+          Electrons flow continuously through the chain. Proton gradient is maintained. ATP synthase spins. ~30&ndash;32 ATP per glucose. NAD<sup>+</sup> and FAD are continuously regenerated. The citric acid cycle keeps running.
+        </div>
+      </div>
+      <div class="scenario-card without-o2">
+        <div class="scenario-title">Anaerobic Conditions (no O<sub>2</sub>)</div>
+        <div class="scenario-text">
+          Electrons cannot exit the chain. All electron carriers become fully reduced (loaded). The ETC stops entirely. No proton gradient forms. No oxidative phosphorylation. Cells fall back on fermentation to regenerate NAD<sup>+</sup> -- producing only 2 ATP per glucose.
+        </div>
+      </div>
+    </div>
+
+    <div class="warning">
+      <strong>Clinical connection:</strong> Cyanide poisoning works by binding irreversibly to Complex IV, blocking the transfer of electrons to oxygen. The ETC halts immediately. Cells can no longer produce ATP aerobically -- even with plenty of oxygen present in the blood. Tissues with the highest energy demands (heart, brain) fail within minutes. This is why cyanide is so rapidly lethal: the problem is not oxygen delivery, but oxygen use at the molecular level.
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Full Respiration Summary: One Glucose</div>
+    <table class="yield-table">
+      <thead>
+        <tr><th>Stage</th><th style="color:var(--atp)">ATP</th><th style="color:var(--nadh)">NADH</th><th style="color:var(--fadh)">FADH<sub>2</sub></th><th style="color:var(--co2)">CO<sub>2</sub></th><th style="color:var(--water)">H<sub>2</sub>O</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Glycolysis</td><td>2</td><td>2</td><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td>Bridge Reaction</td><td>0</td><td>2</td><td>0</td><td>2</td><td>0</td></tr>
+        <tr><td>Citric Acid Cycle (&times;2)</td><td>2</td><td>6</td><td>2</td><td>4</td><td>0</td></tr>
+        <tr><td>Oxidative Phosphorylation</td><td>~26&ndash;28</td><td>--</td><td>--</td><td>0</td><td>12 (at Complex IV)</td></tr>
+        <tr><td style="color:var(--gold)">TOTAL</td><td style="color:var(--atp);font-size:15px">~30&ndash;32</td><td style="color:rgba(255,255,255,0.4)">spent</td><td style="color:rgba(255,255,255,0.4)">spent</td><td style="color:var(--co2)">6</td><td style="color:var(--water)">6 net</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-nav" onclick="prevTab(5)">&#8592; Back</button>
+    <button class="btn btn-primary" onclick="nextTab(5)">Proceed to Investigation &#8594;</button>
+  </div>
+</div>
+
+<!-- ==================== TAB 6: INVESTIGATION ==================== -->
+<div class="tab-content" id="tab-6">
+  <div class="section-eyebrow">Tab 6 &bull; Lab Investigation</div>
+  <div class="section-title">Investigation: Following the Electrons</div>
+  <div class="section-intro">
+    Answer the questions below based on what you explored in this lab and in Part 1. Use your own words. When finished, copy your responses into the Canvas submission box.
+  </div>
+
+  <div class="inv-section-title">Section A &bull; Electron Flow and the Chain</div>
+
+  <div class="question-block">
+    <div class="question-text"><span class="question-num">1</span> Trace the journey of a pair of electrons originally carried by NADH from the moment they enter the ETC to the moment they leave. Name the stops they make and describe what happens at each one.</div>
+    <textarea class="answer-area" id="q1" placeholder="Type your response here..." oninput="updateExport()"></textarea>
+  </div>
+
+  <div class="question-block">
+    <div class="question-text"><span class="question-num">2</span> NADH yields approximately 2.5 ATP while FADH<sub>2</sub> yields only approximately 1.5 ATP. Explain why these two carriers produce different amounts of ATP, even though both donate electrons to the ETC.</div>
+    <textarea class="answer-area" id="q2" placeholder="Type your response here..." oninput="updateExport()"></textarea>
+  </div>
+
+  <div class="inv-section-title">Section B &bull; The Proton Gradient</div>
+
+  <div class="question-block">
+    <div class="question-text"><span class="question-num">3</span> A researcher adds a chemical that makes the inner mitochondrial membrane permeable to protons. Predict what would happen to ATP production and explain your reasoning in terms of the proton gradient.</div>
+    <textarea class="answer-area" id="q3" placeholder="Type your response here..." oninput="updateExport()"></textarea>
+  </div>
+
+  <div class="question-block">
+    <div class="question-text"><span class="question-num">4</span> The proton motive force has two components: a chemical gradient and an electrical gradient. Explain what each component means and why both contribute to the drive for protons to flow through ATP synthase.</div>
+    <textarea class="answer-area" id="q4" placeholder="Type your response here..." oninput="updateExport()"></textarea>
+  </div>
+
+  <div class="inv-section-title">Section C &bull; Oxygen and Consequences</div>
+
+  <div class="question-block">
+    <div class="question-text"><span class="question-num">5</span> Oxygen is described as the final electron acceptor. Explain what this means functionally -- what would happen to the ETC, the proton gradient, and ATP production if oxygen were suddenly removed?</div>
+    <textarea class="answer-area" id="q5" placeholder="Type your response here..." oninput="updateExport()"></textarea>
+  </div>
+
+  <div class="question-block">
+    <div class="question-text"><span class="question-num">6</span> Cyanide blocks Complex IV. A student says, "Cyanide is dangerous because it prevents oxygen from reaching the tissues." Correct this misconception and explain what cyanide actually does at the molecular level -- and why a person can die of cyanide poisoning even with fully oxygenated blood.</div>
+    <textarea class="answer-area" id="q6" placeholder="Type your response here..." oninput="updateExport()"></textarea>
+  </div>
+
+  <div class="inv-section-title">Section D &bull; Connecting Both Labs</div>
+
+  <div class="question-block">
+    <div class="question-text"><span class="question-num">7</span> Looking across both labs: the citric acid cycle produces very little ATP directly, yet it is considered essential for ATP production. The ETC produces most of the ATP but cannot run without the CAC. Explain the relationship between these two processes and why neither can sustain ATP production alone.</div>
+    <textarea class="answer-area" id="q7" placeholder="Type your response here..." oninput="updateExport()"></textarea>
+  </div>
+
+  <!-- EXPORT -->
+  <div class="export-box">
+    <div class="export-title">Canvas Submission</div>
+    <p style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:10px;">Your responses will appear below as you type. Copy and paste into your Canvas text submission box.</p>
+    <textarea class="export-area" id="exportArea" readonly placeholder="Your answers will appear here as you type above..."></textarea>
+    <div class="export-btns">
+      <button class="btn btn-primary" onclick="copyExport()">Copy to Clipboard</button>
+      <button class="btn btn-secondary" onclick="printLab()">Print / Save as PDF</button>
+    </div>
+    <p style="font-size:11px;color:rgba(255,255,255,0.3);margin-top:10px;">Responses are not saved automatically. Copy them before closing this tab.</p>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-nav" onclick="prevTab(6)">&#8592; Back to Oxygen and Water</button>
+  </div>
+</div>
+
+<script>
+  const tabsVisited = new Set([1]);
+
+  // Tracker values per tab
+  const trackerByTab = {
+    1: { nadh:0,  fadh:0,  gradient:'--',        atp:0,         water:0  },
+    2: { nadh:10, fadh:2,  gradient:'Forming',   atp:0,         water:0  },
+    3: { nadh:10, fadh:2,  gradient:'Moderate',  atp:0,         water:0  },
+    4: { nadh:10, fadh:2,  gradient:'Strong',    atp:'~30-32',  water:0  },
+    5: { nadh:10, fadh:2,  gradient:'Strong',    atp:'~30-32',  water:12 },
+    6: { nadh:10, fadh:2,  gradient:'Strong',    atp:'~30-32',  water:12 },
+  };
+
+  function updateTracker(tabNum) {
+    const t = trackerByTab[tabNum];
+    if (!t) return;
+    const fields = [
+      { id:'t-nadh', val:t.nadh },
+      { id:'t-fadh', val:t.fadh },
+      { id:'t-gradient', val:t.gradient },
+      { id:'t-atp', val:t.atp },
+      { id:'t-water', val:t.water },
+    ];
+    fields.forEach(f => {
+      const el = document.getElementById(f.id);
+      if (el && el.textContent != String(f.val)) {
+        el.textContent = f.val;
+        el.classList.remove('pop');
+        void el.offsetWidth;
+        el.classList.add('pop');
+        const item = el.closest('.tracker-item');
+        if (item) {
+          item.classList.add('updated');
+          setTimeout(() => item.classList.remove('updated'), 1500);
+        }
+      }
+    });
+  }
+
+  function showTab(num) {
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + num).classList.add('active');
+    document.getElementById('tab-btn-' + num).classList.add('active');
+    tabsVisited.add(num);
+    updateTracker(num);
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    for (let i = 1; i < num; i++) {
+      const numEl = document.getElementById('tab-num-' + i);
+      if (numEl && numEl.textContent !== '✓') {
+        numEl.textContent = '✓';
+        document.getElementById('tab-btn-' + i).classList.add('complete');
+      }
+    }
+  }
+
+  function nextTab(current) { showTab(current + 1); }
+  function prevTab(current) { showTab(current - 1); }
+
+  function updateProgress() {
+    const pct = (tabsVisited.size / 6) * 100;
+    document.getElementById('progressBar').style.width = Math.min(pct, 100) + '%';
+  }
+
+  function toggleStep(el) { el.classList.toggle('revealed'); }
+
+  function toggleComplex(el) {
+    const wasExpanded = el.classList.contains('expanded');
+    document.querySelectorAll('.complex-card').forEach(c => c.classList.remove('expanded'));
+    if (!wasExpanded) el.classList.add('expanded');
+  }
+
+  // Gradient build animation
+  let gradientLevel = 0;
+  function buildGradient(step) {
+    if (step <= gradientLevel) return;
+    gradientLevel = step;
+    const counts = [0, 10, 18, 24, 28];
+    const display = document.getElementById('proton-display');
+    const imsText = document.getElementById('ims-text');
+    if (imsText) imsText.style.display = 'none';
+    if (display) {
+      display.innerHTML = '';
+      const count = counts[step] || 0;
+      for (let i = 0; i < Math.min(count, 28); i++) {
+        const p = document.createElement('span');
+        p.className = 'proton-icon';
+        p.textContent = 'H+';
+        display.appendChild(p);
+        setTimeout(() => p.classList.add('visible'), i * 60);
+      }
+    }
+  }
+
+  // ATP synthase spin
+  let isSpinning = false;
+  function spinSynthase() {
+    const rotor = document.getElementById('rotor');
+    if (isSpinning) return;
+    isSpinning = true;
+    rotor.classList.add('spinning');
+    setTimeout(() => {
+      rotor.classList.remove('spinning');
+      isSpinning = false;
+    }, 3000);
+  }
+
+  // Export
+  function updateExport() {
+    const questions = [
+      { id:'q1', label:'Q1: Electron Journey Through the ETC' },
+      { id:'q2', label:'Q2: NADH vs FADH2 ATP Yield' },
+      { id:'q3', label:'Q3: Membrane Permeability and ATP Production' },
+      { id:'q4', label:'Q4: Two Components of the Proton Motive Force' },
+      { id:'q5', label:'Q5: What Happens Without Oxygen' },
+      { id:'q6', label:'Q6: Correcting the Cyanide Misconception' },
+      { id:'q7', label:'Q7: CAC and ETC Interdependence' },
+    ];
+    const header = 'Following the Electrons: ETC and Oxidative Phosphorylation\nLab Investigation Responses (Part 2 of 2)\n' + '='.repeat(55) + '\n\n';
+    const body = questions.map(q => {
+      const val = document.getElementById(q.id)?.value?.trim() || '(no response)';
+      return q.label + '\n' + '-'.repeat(30) + '\n' + val;
+    }).join('\n\n');
+    document.getElementById('exportArea').value = header + body;
+  }
+
+  function copyExport() {
+    updateExport();
+    const area = document.getElementById('exportArea');
+    area.select();
+    navigator.clipboard.writeText(area.value).then(() => {
+      const btn = event.target;
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = orig, 2000);
+    }).catch(() => { area.select(); document.execCommand('copy'); });
+  }
+
+  function printLab() {
+    updateExport();
+    const content = document.getElementById('exportArea').value;
+    const win = window.open('', '_blank');
+    win.document.write(`<!DOCTYPE html><html><head><title>ETC Lab - Student Responses</title>
+    <style>body{font-family:Georgia,serif;max-width:700px;margin:40px auto;color:#222;line-height:1.7;}h1{font-size:22px;border-bottom:2px solid #333;padding-bottom:8px;}pre{white-space:pre-wrap;font-family:Georgia,serif;font-size:14px;}</style>
+    </head><body><h1>Following the Electrons: ETC and Oxidative Phosphorylation</h1><pre>${content.replace(/</g,'&lt;')}</pre></body></html>`);
+    win.document.close();
+    win.print();
+  }
+
+  // Init
+  updateTracker(1);
+  updateExport();
+</script>
+</body>
+</html>
